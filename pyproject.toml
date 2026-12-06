@@ -1,3 +1,28 @@
+[project]
+name = "hub75-micropython"
+version = "0.1.0"
+description = "ESP32 MicroPython library to drive a HUB75 LED matrix"
+readme = "README.md"
+## The code in src/ runs on the board. The host environment only holds tools,
+## and pyrightconfig.json and scripts/update-typeshed.sh expect Python 3.11.
+requires-python = "==3.11.*"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "micropython-esp32-stubs",
+    "basedpyright",
+    "ty",
+    "ruff",
+    "mpremote",
+    "esptool",
+    ## for Utilities/ImageTo3BitList.py
+    "numpy",
+    "opencv-python-headless",
+]
+
+[tool.uv]
+package = false
 
 ## --- ty (Typechecker, CLI & VSCode-Extension) --------------------------------
 ## Das kombinierte MicroPython-Typeshed (.typeshed/) wird von
