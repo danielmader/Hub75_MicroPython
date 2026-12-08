@@ -1,9 +1,13 @@
-from time import sleep_us
+from time import sleep_ms, sleep_us
 
 from machine import Pin, SoftSPI, freq
 
 #freq(160000000)  # default NodeMCU ESP-32S v1.1
-freq(240000000)
+try:
+    freq(240000000)
+except ValueError:
+    ## ESP8266 accepts only 80 or 160 MHz: keep its default clock
+    pass
 
 class Hub75SpiConfiguration:
     '''
@@ -38,6 +42,31 @@ class Hub75SpiConfiguration:
         self.spi_miso_pin_number = 13  # not connected
 
 
+_PIN_ATTRIBUTES = (
+    'line_select_a_pin_number', 'line_select_b_pin_number', 'line_select_c_pin_number',
+    'line_select_d_pin_number', 'line_select_e_pin_number',
+    'red1_pin_number', 'green1_pin_number', 'blue1_pin_number',
+    'red2_pin_number', 'green2_pin_number', 'blue2_pin_number',
+    'clock_pin_number', 'latch_pin_number', 'output_enable_pin_number', 'spi_miso_pin_number',
+)
+
+
+def _check_pins(config):
+    '''
+    Raise ValueError naming every configured pin this chip does not have.
+    Pin(number) without a mode only looks the pin up; it does not change the GPIO.
+    '''
+    missing = []
+    for name in _PIN_ATTRIBUTES:
+        number = getattr(config, name)
+        try:
+            Pin(number)
+        except ValueError:
+            missing.append('{}={}'.format(name, number))
+    if missing:
+        raise ValueError('pins not available on this chip: ' + ', '.join(missing))
+
+
 class Hub75Spi:
     '''
     HUB75 RGB LED matrix communication.
@@ -53,6 +82,26 @@ class Hub75Spi:
         self.config = config
         self.matrix_data = matrix_data
         self.half_row_size = matrix_data.row_size // 2
+
+        try:
+            self._init_pins(config)
+            self.enabled = True
+        except ValueError as e:
+            ## The configuration names a GPIO this chip does not have
+            ## (e.g. GPIO22 on an ESP32-S3, GPIO18 on an ESP8266).
+            print('!! Hub75Spi: {} - display disabled'.format(e))
+            self.enabled = False
+
+    def _init_pins(self, config):
+        '''
+        Create the row select, latch, output enable and SoftSPI data pins.
+
+        Raises
+        ------
+        ValueError
+            A configured pin number does not exist on this chip.
+        '''
+        _check_pins(config)
 
         self.latch_pin = Pin(config.latch_pin_number, Pin.OUT)
         self.output_enable_pin = Pin(config.output_enable_pin_number, Pin.OUT)
@@ -203,5 +252,10 @@ class Hub75Spi:
         -------
         None.
         '''
+        if not self.enabled:
+            ## No panel can be driven: wait about one frame instead, so that
+            ## loops which call display_data() do not spin at full speed.
+            sleep_ms(10)
+            return
         self.display_top_half()
         self.display_bottom_half()

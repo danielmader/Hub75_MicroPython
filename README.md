@@ -7,6 +7,12 @@ Details here -> https://notes.benjemmett.com/archives/114
 This project is based on the Hub75 Blaster PCB from this Hackerbox (https://hackerboxes.com/collections/past-hackerboxes/products/hackerbox-0065-realtime).
 It can easily be reconfigured to use custom pins with the Hub75SpiConfiguration class. 
 
+The default pins fit the classic ESP32 only. If a configured pin does not
+exist on the chip (for example GPIO22 on an ESP32-S3, GPIO18 on an ESP8266),
+`Hub75Spi` prints the missing pins and disables the display:
+`display_data()` then only waits 10 ms. A panel that is not connected cannot
+be detected, because all HUB75 pins are outputs.
+
 ## SPI Implementation
 This library uses software SPI to shift in the pixel data. It uses six separate SPI channels, two for each color, one for the top half and one for the bottom half. 
 Normally with Hub75, all six channels would be shifted in simultaneously and two row would be shown at a time with three colors each.
@@ -146,7 +152,7 @@ It needs only pyserial, which `uv sync` already installs:
     uv run basedpyright           ## config: pyrightconfig.json
     uv run ty check               ## config: pyproject.toml [tool.ty]
     uv run ruff check src test Utilities
-    uv run python -m unittest test/test_matrixdata.py
+    uv run python -m unittest test/test_matrixdata.py test/test_hub75.py
 
 Notes:
 
