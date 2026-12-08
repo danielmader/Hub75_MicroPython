@@ -80,7 +80,7 @@ host; it gets Python 3.11 itself if needed (`.python-version`).
     ./scripts/update-typeshed.sh  ## builds .typeshed/ for ty from the stubs
 
 `uv sync` installs the locked versions of the dev tools: the MicroPython stubs
-(`micropython-esp32-stubs`), the checkers `basedpyright` and `ty`, the linter
+(`micropython-esp32-stubs`), the type checker `ty`, the linter
 `ruff`, `mpremote` and `esptool` for the board, and numpy/opencv for the
 host-side `Utilities/ImageTo3BitList.py` script. Run every tool with
 `uv run <tool>`; there is no venv to activate.
@@ -158,7 +158,6 @@ It needs only pyserial, which `uv sync` already installs:
 
 ## Development: linting & type checking
 
-    uv run basedpyright           ## config: pyrightconfig.json
     uv run ty check               ## config: pyproject.toml [tool.ty]
     uv run ruff check src test Utilities
     uv run python -m unittest test/test_matrixdata.py test/test_hub75.py
@@ -170,10 +169,8 @@ Notes:
   clash with the MicroPython-flavored typeshed; ruff lints them all.
 * `.typeshed/` is generated: re-run `./scripts/update-typeshed.sh` after
   every update of `micropython-esp32-stubs`.
-* VSCode: with the Pylance and/or ty extensions, add to the workspace settings:
-
-      "settings": {
-          "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
-          "ty.importStrategy": "fromEnvironment",
-          "basedpyright.importStrategy": "fromEnvironment"
-      }
+* ty and ruff are the only checkers (Mad, 2026-12-08).
+* VSCode: open `Hub75_MicroPython.code-workspace`. It uses ty and ruff from
+  the venv and switches Pylance off (`"python.languageServer": "None"`).
+  VS Code reads that setting only from the user or the workspace settings:
+  when you open several folders together, put it into their `*.code-workspace`.

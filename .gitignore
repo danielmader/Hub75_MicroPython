@@ -9,3 +9,4 @@ __pycache__/
 .typeshed/
 .ruff_cache/
 *.code-workspace
+!Hub75_MicroPython.code-workspace
