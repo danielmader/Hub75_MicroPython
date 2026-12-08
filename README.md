@@ -142,6 +142,9 @@ Import the script there, stop it with Ctrl-C:
     uv run mpremote mount src
     >>> import main_animation
 
+`board_test.ipynb` goes through these steps on real boards, cell by cell, and
+checks the output (how to use: its first cell).
+
 ### Alternative: pyboard.py
 
 [pyboard.py](https://docs.micropython.org/en/latest/reference/pyboard.py.html)
