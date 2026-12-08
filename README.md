@@ -92,16 +92,22 @@ Update the tools:
 
 ## Flash MicroPython onto the ESP32 (once)
 
-Download the firmware `.bin` from
-[micropython.org/download/ESP32_GENERIC](https://micropython.org/download/ESP32_GENERIC/),
-then erase the flash and write the firmware:
+Download the firmware `.bin` for the chip, then erase the flash and write the
+firmware. The offset depends on the chip:
+
+| Chip | Firmware | Offset |
+|------|----------|--------|
+| ESP32 (ESP-WROOM-32) | [ESP32_GENERIC](https://micropython.org/download/ESP32_GENERIC/) | `0x1000` |
+| ESP32-S3 | [ESP32_GENERIC_S3](https://micropython.org/download/ESP32_GENERIC_S3/) | `0` |
+| ESP8266 (NodeMCU v3) | [ESP8266_GENERIC](https://micropython.org/download/ESP8266_GENERIC/) | `0`, plus `--flash-size detect` |
 
     uv run mpremote devs          ## shows the serial port, e.g. /dev/ttyUSB0
     uv run esptool --port /dev/ttyUSB0 erase-flash
     uv run esptool --port /dev/ttyUSB0 --baud 460800 write-flash 0x1000 ESP32_GENERIC-<date>-<version>.bin
+    uv run esptool --port /dev/ttyUSB0 --baud 460800 write-flash --flash-size detect 0 ESP8266_GENERIC-<date>-<version>.bin
 
-The offset `0x1000` is for the classic ESP32. An ESP32-S3 uses `0`
-([ESP32_GENERIC_S3](https://micropython.org/download/ESP32_GENERIC_S3/)).
+If esptool cannot connect, put the board into download mode: hold BOOT,
+press and release RESET, release BOOT.
 
 ## Write the code to the board
 
